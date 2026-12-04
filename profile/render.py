@@ -707,8 +707,11 @@ def load_data() -> dict[str, Any]:
         avatar_url = None
     else:
         cc = user["contributionsCollection"]
-        weeks = cc["contributionCalendar"]["weeks"]
-        total_contribs = cc["contributionCalendar"]["totalContributions"]
+        calendar = cc["contributionCalendar"]
+        # GraphQL returns { contributionDays: [...] } week objects; downstream
+        # renderers consume the same list-of-days shape used by the sample data.
+        weeks = [week["contributionDays"] for week in calendar["weeks"]]
+        total_contribs = calendar["totalContributions"]
         commits = cc["totalCommitContributions"] + cc.get("restrictedContributionsCount", 0)
         prs = max(user["pullRequests"]["totalCount"], cc["totalPullRequestContributions"])
         issues = max(user["issues"]["totalCount"], cc["totalIssueContributions"])
