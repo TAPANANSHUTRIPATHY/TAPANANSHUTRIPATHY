@@ -55,84 +55,6 @@ PROFILE = {
     "linkedin": "https://www.linkedin.com/in/tapananshutripathy/",
     "portfolio": "https://tapananshutripathyportfolio.vercel.app",
     "github": f"https://github.com/{USERNAME}",
-    # Competitive programming slots: GitHub-only mode marks these clearly as sample previews
-    # until exact platform handles/counts are configured.
-    "coding_platforms": [
-        {
-            "slug": "leetcode",
-            "name": "LeetCode",
-            "metric_label": "GITHUB-ONLY MODE",
-            "metric_value": "Connect Handle",
-            "sub": "DSA · Algorithms · Contests",
-            "progress": 0.72,
-            "color": "#FF8A3D",
-            "url": "https://leetcode.com/",
-        },
-        {
-            "slug": "codechef",
-            "name": "CodeChef",
-            "metric_label": "GITHUB-ONLY MODE",
-            "metric_value": "Connect Handle",
-            "sub": "Rated Contests · Long & Starters",
-            "progress": 0.64,
-            "color": "#FF9EB1",
-            "url": "https://www.codechef.com/",
-        },
-        {
-            "slug": "geeksforgeeks",
-            "name": "GeeksforGeeks",
-            "metric_label": "GITHUB-ONLY MODE",
-            "metric_value": "Connect Handle",
-            "sub": "POTD · Core CS & Practice",
-            "progress": 0.78,
-            "color": "#8FD694",
-            "url": "https://www.geeksforgeeks.org/",
-        },
-        {
-            "slug": "hackerrank",
-            "name": "HackerRank",
-            "metric_label": "GITHUB-ONLY MODE",
-            "metric_value": "Connect Handle",
-            "sub": "Python · SQL · Problem Solving",
-            "progress": 0.84,
-            "color": "#FFD45C",
-            "url": "https://www.hackerrank.com/",
-        },
-    ],
-}
-
-# Curated fallback / enrichment metadata for real repositories
-CURATED_REPOS: dict[str, dict[str, Any]] = {
-    "CompTreeGNN": {
-        "description": "Computation tree generation and redundancy-aware message passing for scalable multi-layer Graph Neural Networks (L1–L3).",
-        "language": "Python",
-        "tech": ["python", "pytorch", "numpy", "jupyter"],
-    },
-    "SkillSpector": {
-        "description": "Security scanner for AI agent skills detecting prompt injection, data exfiltration, and unsafe capability patterns.",
-        "language": "Python",
-        "tech": ["python", "fastapi", "docker", "githubactions"],
-    },
-    "Traffic-Accident-Severity-Prediction": {
-        "description": "End-to-end ML pipeline predicting road accident severity using SMOTE and class weighting on imbalanced crash datasets.",
-        "language": "Python",
-        "tech": ["python", "scikitlearn", "pandas", "jupyter"],
-    },
-    "nitr-marks-management-system": {
-        "description": "Role-based academic marks management portal built for NIT Rourkela student evaluation, subjects, and grade workflows.",
-        "language": "Python",
-        "tech": ["python", "flask", "sqlite", "bootstrap"],
-    },
-    "ShramiKare": {
-        "description": "Smart India Hackathon 2025 platform connecting field workers with verified opportunities, civic services, and real-time tracking.",
-        "language": "TypeScript",
-        "tech": ["typescript", "react", "nodedotjs", "tailwindcss"],
-    },
-    "odia-panji-streamlit": {
-        "description": "Interactive Streamlit web application converting dates between Gregorian and traditional Odia Panji calendars.",
-        "language": "Python",
-        "tech": ["python", "streamlit", "pandas", "git"],
-    },
 }
 
 # 36 Tech Stack items on 3 orbital rings (12 per ring)
@@ -782,25 +704,6 @@ def load_data() -> dict[str, Any]:
             {"name": "HTML", "bytes": 58000, "pct": 5.8},
             {"name": "Jupyter", "bytes": 42000, "pct": 4.2},
         ]
-        project_names = [
-            "CompTreeGNN",
-            "SkillSpector",
-            "Traffic-Accident-Severity-Prediction",
-            "nitr-marks-management-system",
-        ]
-        projects = []
-        for pname in project_names:
-            meta = CURATED_REPOS[pname]
-            projects.append(
-                {
-                    "name": pname,
-                    "description": meta["description"],
-                    "url": f"https://github.com/{USERNAME}/{pname}",
-                    "language": meta["language"],
-                    "stars": 8 if pname == "CompTreeGNN" else 5,
-                    "tech": meta["tech"],
-                }
-            )
         avatar_url = None
     else:
         cc = user["contributionsCollection"]
@@ -835,51 +738,6 @@ def load_data() -> dict[str, Any]:
         if other_bytes > 0:
             languages.append({"name": "Other", "bytes": other_bytes, "pct": round(other_bytes / total_bytes * 100, 1)})
 
-        raw_pinned = [n for n in user.get("pinnedItems", {}).get("nodes", []) if n]
-        candidates = raw_pinned + [r for r in repo_nodes if r["name"] != USERNAME]
-        seen_names: set[str] = set()
-        projects = []
-        for r in candidates:
-            rname = r["name"]
-            if rname in seen_names or rname == USERNAME:
-                continue
-            seen_names.add(rname)
-            cur = CURATED_REPOS.get(rname, {})
-            desc = (r.get("description") or "").strip()
-            if len(desc) < 20 and cur.get("description"):
-                desc = cur["description"]
-            if not desc:
-                desc = f"Open-source project by {USERNAME} built with {(r.get('primaryLanguage') or {}).get('name', 'Python')}."
-            lang = (r.get("primaryLanguage") or {}).get("name") or cur.get("language") or "Python"
-            tech = cur.get("tech") or _infer_tech(lang, r.get("repositoryTopics", {}).get("nodes", []))
-            projects.append(
-                {
-                    "name": rname,
-                    "description": desc,
-                    "url": r["url"],
-                    "language": lang,
-                    "stars": r.get("stargazerCount", 0),
-                    "tech": tech,
-                }
-            )
-            if len(projects) == 4:
-                break
-        # Pad with curated real repos if user has <4 pinned/owned
-        for pname, meta in CURATED_REPOS.items():
-            if len(projects) == 4:
-                break
-            if pname not in seen_names:
-                projects.append(
-                    {
-                        "name": pname,
-                        "description": meta["description"],
-                        "url": f"https://github.com/{USERNAME}/{pname}",
-                        "language": meta["language"],
-                        "stars": 0,
-                        "tech": meta["tech"],
-                    }
-                )
-
     achievements, ach_sample = scrape_achievements(USERNAME)
     avatar_img, avatar_data_uri, avatar_sample = fetch_avatar_image(USERNAME, avatar_url)
     streaks = compute_streaks(weeks)
@@ -910,32 +768,7 @@ def load_data() -> dict[str, Any]:
         },
         "languages": languages,
         "achievements": achievements,
-        "projects": projects,
     }
-
-
-def _infer_tech(lang: str, topic_nodes: list[dict[str, Any]]) -> list[str]:
-    lang_map = {
-        "Python": "python",
-        "TypeScript": "typescript",
-        "JavaScript": "javascript",
-        "Jupyter Notebook": "jupyter",
-        "Jupyter": "jupyter",
-        "C++": "cplusplus",
-        "C": "c",
-        "HTML": "html5",
-    }
-    tech = [lang_map.get(lang, "python")]
-    for tn in topic_nodes:
-        t = tn["topic"]["name"].lower().replace("-", "")
-        if t in ICONS and t not in tech:
-            tech.append(t)
-    for fallback in ["docker", "git", "github", "fastapi"]:
-        if len(tech) >= 4:
-            break
-        if fallback not in tech:
-            tech.append(fallback)
-    return tech[:4]
 
 
 # ---------------------------------------------------------------------------
@@ -2337,196 +2170,8 @@ def render_achievements(data: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Card 11: Competitive Programming — 4 Solid-Colour Cards (1280 x 265)
+# Card 11: Footer (1280 x 96)
 # ---------------------------------------------------------------------------
-def render_coding_platforms() -> str:
-    card = SvgCard(1280, 265)
-    card.body.append(card.text(36, 40, "COMPETITIVE PROGRAMMING", font_key="mono", size=12, fill=TANGERINE))
-    card.body.append(card.text(236, 40, "· GitHub-only mode (ready for LeetCode, CodeChef, GFG & HackerRank handles)", font_key="mono", size=11.5, fill=MUTED))
-
-    card.defs.append(
-        '<linearGradient id="cp-shine" x1="0%" y1="0%" x2="100%" y2="0%">'
-        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>'
-        '<stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.34"/>'
-        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>'
-        "</linearGradient>"
-    )
-
-    if not STATIC:
-        card.styles.append(
-            """
-            @keyframes cp-float {
-              0%, 100% { transform: translateY(0px); }
-              50%      { transform: translateY(-5px); }
-            }
-            @keyframes cp-sweep {
-              0%, 60%  { transform: translateX(-160px) rotate(18deg); opacity: 0; }
-              72%      { opacity: 1; }
-              90%, 100%{ transform: translateX(360px) rotate(18deg); opacity: 0; }
-            }
-            .cp-card { animation: cp-float 4.2s ease-in-out infinite; }
-            .cp-shine { animation: cp-sweep 7s ease-in-out infinite; }
-            """
-        )
-
-    platforms = PROFILE["coding_platforms"]
-    cw = 288.0
-    ch = 178.0
-    gap = 18.0
-    x0 = 36.0
-    y0 = 60.0
-
-    for idx, plat in enumerate(platforms):
-        px = x0 + idx * (cw + gap)
-        col = plat["color"]
-        clip_id = f"cp-clip-{idx}"
-        card.defs.append(f'<clipPath id="{clip_id}"><rect x="{px:.1f}" y="{y0:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="16"/></clipPath>')
-
-        float_cls = "cp-card" if not STATIC else ""
-        shine_el = (
-            ""
-            if STATIC
-            else f'<g clip-path="url(#{clip_id})"><rect class="cp-shine rm-hide" x="{px:.1f}" y="{y0 - 40:.1f}" width="72" height="260" fill="url(#cp-shine)" style="animation-delay:{idx * 0.8:.1f}s"/></g>'
-        )
-
-        card.body.append(f'<g class="{float_cls}" style="animation-delay:{idx * 0.35:.2f}s">')
-        card.body.append(f'<rect x="{px:.1f}" y="{y0:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="16" fill="{col}"/>')
-        # Faded watermark logo inside clipped region
-        card.body.append(f'<g clip-path="url(#{clip_id})">' + card.icon(plat["slug"], px + cw - 34, y0 + ch - 30, 118, "#0F1012", opacity=0.14) + "</g>")
-        card.body.append(shine_el)
-
-        # Header icon + Platform name + mode chip
-        card.body.append(card.icon(plat["slug"], px + 28, y0 + 30, 22, "#0F1012"))
-        card.body.append(card.text(px + 48, y0 + 36, plat["name"], font_key="b800", size=18, fill="#0F1012"))
-        card.body.append(card.text(px + 20, y0 + 70, plat["metric_label"], font_key="mono", size=10, fill="#2A231B"))
-        card.body.append(card.text(px + 20, y0 + 98, plat["metric_value"], font_key="b800", size=22, fill="#0F1012"))
-        card.body.append(card.text(px + 20, y0 + 124, plat["sub"], font_key="b500", size=12, fill="#1E1A15"))
-
-        # Progress bar
-        bar_w = cw - 40
-        card.body.append(f'<rect x="{px + 20:.1f}" y="{y0 + 146:.1f}" width="{bar_w:.1f}" height="7" rx="3.5" fill="#0F1012" fill-opacity="0.18"/>')
-        card.body.append(f'<rect x="{px + 20:.1f}" y="{y0 + 146:.1f}" width="{bar_w * plat["progress"]:.1f}" height="7" rx="3.5" fill="#0F1012"/>')
-        card.body.append("</g>")
-
-    return card.render()
-
-
-# ---------------------------------------------------------------------------
-# Cards 12–15: 4 Pinned-Repo Style Project Cards (630 x 225 each)
-# ---------------------------------------------------------------------------
-def render_project_card(proj: dict[str, Any], bg_col: str) -> str:
-    card = SvgCard(630, 225, bg=bg_col, border=mix_hex(bg_col, "#000000", 0.14))
-    dark = "#0F1012"
-    sub_dark = "#27211B"
-
-    # Subtle faded repo icon watermark
-    card.defs.append('<clipPath id="proj-clip"><rect x="1" y="1" width="628" height="223" rx="17"/></clipPath>')
-    card.body.append(
-        '<g clip-path="url(#proj-clip)" opacity="0.09" transform="translate(495,105) scale(6.5)">'
-        '<path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z" fill="#0F1012"/>'
-        "</g>"
-    )
-
-    # Repo icon + name + Public chip
-    card.body.append(
-        '<g transform="translate(26,26) scale(1.25)">'
-        '<path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z" fill="#0F1012"/>'
-        "</g>"
-    )
-    name_txt = FONTS.truncate("b800", proj["name"], 21, 430)
-    card.body.append(card.text(54, 42, name_txt, font_key="b800", size=21, fill=dark))
-
-    pub_pill, _ = card.badge_pill(
-        536,
-        22,
-        "Public",
-        font_key="mono",
-        size=11,
-        bg_fill="#0F1012",
-        stroke="#0F1012",
-        text_fill=bg_col,
-        height=24,
-    )
-    card.body.append(pub_pill)
-
-    # Two-line description wrapped safely using hmtx
-    lines = FONTS.wrap_lines("b500", proj["description"], 14.5, 560, max_lines=2)
-    for idx, line in enumerate(lines):
-        card.body.append(card.text(28, 86 + idx * 24, line, font_key="b500", size=14.5, fill=sub_dark))
-
-    # Language pill + tech-logo chips at bottom
-    lang_pill, lpw = card.badge_pill(
-        28,
-        166,
-        proj["language"],
-        font_key="mono",
-        size=11.5,
-        bg_fill="#0F1012",
-        stroke="#0F1012",
-        text_fill=TEXT,
-        dot_color=bg_col,
-        height=30,
-    )
-    card.body.append(lang_pill)
-
-    cx_chip = 28 + lpw + 12
-    for slug in proj["tech"][:4]:
-        if slug not in ICONS:
-            continue
-        title = ICONS[slug]["title"]
-        chip_w = 34 + FONTS.measure("mono", title, 11)
-        if cx_chip + chip_w > 604:
-            break
-        card.body.append(f'<rect x="{cx_chip:.1f}" y="166" width="{chip_w:.1f}" height="30" rx="15" ry="15" fill="#0F1012" fill-opacity="0.12" stroke="#0F1012" stroke-opacity="0.24" stroke-width="1"/>')
-        card.body.append(card.icon(slug, cx_chip + 15, 181, 14, dark))
-        card.body.append(card.text(cx_chip + 26, 185, title, font_key="mono", size=11, fill=dark))
-        cx_chip += chip_w + 8
-
-    return card.render(wrap_href=proj["url"])
-
-
-# ---------------------------------------------------------------------------
-# Cards 16–22: 7 Link Buttons (170 x 76 each) + Card 23: Footer (1280 x 96)
-# ---------------------------------------------------------------------------
-LINK_BUTTONS = [
-    ("email", "email", "Email", TANGERINE, f"mailto:{PROFILE['email']}"),
-    ("linkedin", "linkedin", "LinkedIn", BUTTER, PROFILE["linkedin"]),
-    ("portfolio", "vercel", "Portfolio", SAGE, PROFILE["portfolio"]),
-    ("leetcode", "leetcode", "LeetCode", TANGERINE, "https://leetcode.com/"),
-    ("codechef", "codechef", "CodeChef", BLUSH, "https://www.codechef.com/"),
-    ("geeksforgeeks", "geeksforgeeks", "GFG", SAGE, "https://www.geeksforgeeks.org/"),
-    ("hackerrank", "hackerrank", "HackerRank", BUTTER, "https://www.hackerrank.com/"),
-]
-
-
-def render_link_button(slug: str, label: str, accent: str, url: str) -> str:
-    card = SvgCard(170, 76, radius=14)
-    card.defs.append(
-        '<filter id="btn-glow" x="-30%" y="-150%" width="160%" height="400%">'
-        '<feGaussianBlur stdDeviation="3.5" result="blur"/>'
-        '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>'
-        "</filter>"
-    )
-    if not STATIC:
-        card.styles.append(
-            """
-            @keyframes glow-line {
-              0%, 100% { opacity: 0.45; transform: scaleX(0.62); }
-              50%      { opacity: 1; transform: scaleX(1); }
-            }
-            .glow-bar { transform-box: fill-box; transform-origin: center; animation: glow-line 2.8s ease-in-out infinite; }
-            """
-        )
-    ic_col = lighten_for_dark(ICONS[slug]["hex"])
-    if slug == "vercel":
-        ic_col = TEXT
-    card.body.append(card.icon(slug, 85, 27, 22, ic_col))
-    card.body.append(card.text(85, 55, label, font_key="mono", size=12, fill=TEXT, anchor="middle"))
-    bar_cls = "glow-bar" if not STATIC else ""
-    card.body.append(f'<rect class="{bar_cls}" x="32" y="66" width="106" height="3" rx="1.5" fill="{accent}" filter="url(#btn-glow)"/>')
-    return card.render(wrap_href=url)
-
-
 def render_footer() -> str:
     card = SvgCard(1280, 96)
     msg = "Thanks for stopping by — let's build something that scales."
@@ -2586,15 +2231,13 @@ def main() -> None:
         "08-activity.svg": render_activity(data),
         "09-trophies.svg": render_trophies(data),
         "10-achievements.svg": render_achievements(data),
-        "11-coding.svg": render_coding_platforms(),
-        "23-footer.svg": render_footer(),
+        "11-footer.svg": render_footer(),
     }
-    for idx, proj in enumerate(data["projects"][:4]):
-        outputs[f"{12 + idx}-project-{idx + 1}.svg"] = render_project_card(proj, SOLID_CARDS[idx % len(SOLID_CARDS)])
 
-    for key, slug, label, accent, url in LINK_BUTTONS:
-        idx = [b[0] for b in LINK_BUTTONS].index(key) + 16
-        outputs[f"{idx}-link-{key}.svg"] = render_link_button(slug, label, accent, url)
+    # Remove stale SVGs before writing current set
+    for old_svg in CARDS_DIR.glob("*.svg"):
+        if old_svg.name not in outputs:
+            old_svg.unlink()
 
     for fname, content in outputs.items():
         # Guard: verify every '&' is escaped as an entity
