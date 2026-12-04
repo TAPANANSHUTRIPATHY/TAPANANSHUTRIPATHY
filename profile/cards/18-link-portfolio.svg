@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="76" viewBox="0 0 170 76" role="img">
+<style>
+@font-face { font-family: 'Fragment Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url(data:font/woff;base64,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) format('woff'); }
+
+            @keyframes glow-line {
+              0%, 100% { opacity: 0.45; transform: scaleX(0.62); }
+              50%      { opacity: 1; transform: scaleX(1); }
+            }
+            .glow-bar { transform-box: fill-box; transform-origin: center; animation: glow-line 2.8s ease-in-out infinite; }
+            
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rm-hide { opacity: 0 !important; display: none !important; }
+  .rm-show { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}
+</style>
+<defs>
+<filter id="btn-glow" x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<a href="https://tapananshutripathyportfolio.vercel.app" target="_blank">
+<rect x="0.75" y="0.75" width="168.50" height="74.50" rx="14" fill="#0F1012" stroke="#26292E" stroke-width="1.5"/>
+<g transform="translate(74.00,16.00) scale(0.9167)"><path d="m12 1.608 12 20.784H0Z" fill="#F3EEE6"/></g>
+<text x="85.00" y="55.00" fill="#F3EEE6" font-family="'Fragment Mono', monospace" font-size="12" font-weight="400" text-anchor="middle">Portfolio</text>
+<rect class="glow-bar" x="32" y="66" width="106" height="3" rx="1.5" fill="#8FD694" filter="url(#btn-glow)"/>
+</a>
+</svg>
