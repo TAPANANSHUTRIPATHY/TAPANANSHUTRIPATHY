@@ -40,5 +40,5 @@
 </p>
 
 <p align="center">
-  <img src="profile/cards/23-footer.svg" alt="Thanks for stopping by" width="100%" />
+  <img src="profile/cards/11-footer.svg" alt="Thanks for stopping by" width="100%" />
 </p>
